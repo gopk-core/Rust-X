@@ -21,5 +21,9 @@ RustX (RX) for Windows 10/11
 4. 首次启动会在 %APPDATA%\rustx\ 下生成 state 与 settings.json
 5. 需要图形驱动支持 OpenGL 3.x（Win10/11 默认满足）
 TXT
-(cd "$ROOT/packaging/windows" && zip -qr "../rustx-${VERSION}-windows-x86_64.zip" "rustx-${VERSION}-windows-x86_64")
+if command -v zip >/dev/null 2>&1; then
+  (cd "$ROOT/packaging/windows" && zip -qr "$ROOT/rustx-${VERSION}-windows-x86_64.zip" "rustx-${VERSION}-windows-x86_64")
+else
+  (cd "$ROOT/packaging/windows" && python3 -m zipfile -c "$ROOT/rustx-${VERSION}-windows-x86_64.zip" "rustx-${VERSION}-windows-x86_64")
+fi
 echo "zip done"

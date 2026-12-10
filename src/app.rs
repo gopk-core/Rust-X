@@ -2013,15 +2013,27 @@ impl eframe::App for App {
         };
         ctx.send_viewport_cmd(egui::ViewportCommand::Title(title));
 
+        let glass = self.settings.bg_style != "solid";
+        if glass {
+            self.paint_global_background(ui);
+        }
+        let panel_fill = if glass {
+            match self.theme {
+                Theme::Dark => Color32::from_black_alpha(78),
+                Theme::Light => Color32::from_white_alpha(120),
+            }
+        } else {
+            self.palette.panel_bg
+        };
         let top_frame = egui::Frame::NONE
-            .fill(self.palette.panel_bg)
+            .fill(panel_fill)
             .inner_margin(egui::Margin::symmetric(8, 6));
         egui::Panel::top("toolbar")
             .frame(top_frame)
             .show(ui, |ui| self.top_bar(ui, &ctx));
 
         let status_frame = egui::Frame::NONE
-            .fill(self.palette.panel_bg)
+            .fill(panel_fill)
             .inner_margin(egui::Margin::symmetric(8, 3));
         egui::Panel::bottom("status")
             .frame(status_frame)
@@ -2029,7 +2041,7 @@ impl eframe::App for App {
 
         if self.bottom {
             let out_frame = egui::Frame::NONE
-                .fill(self.palette.panel_bg)
+                .fill(panel_fill)
                 .inner_margin(egui::Margin::symmetric(8, 6));
             egui::Panel::bottom("bottom_tabs")
                 .resizable(true)
@@ -2041,7 +2053,7 @@ impl eframe::App for App {
 
         if self.sidebar {
             let side_frame = egui::Frame::NONE
-                .fill(self.palette.panel_bg)
+                .fill(panel_fill)
                 .inner_margin(egui::Margin::symmetric(8, 6));
             egui::Panel::left("tree")
                 .resizable(true)
@@ -2054,11 +2066,13 @@ impl eframe::App for App {
 
         if self.right_open {
             let right_frame = egui::Frame::NONE
-                .fill(self.palette.panel_bg)
+                .fill(panel_fill)
                 .inner_margin(egui::Margin::symmetric(8, 6));
             egui::Panel::right("preview")
                 .resizable(true)
-                .exact_size(430.0)
+                .default_size(430.0)
+                .min_size(300.0)
+                .max_size(680.0)
                 .frame(right_frame)
                 .show(ui, |ui| self.right_panel(ui));
         }
@@ -2067,19 +2081,17 @@ impl eframe::App for App {
         let central_fill = if solid {
             self.palette.editor_bg
         } else {
-            Color32::TRANSPARENT
+            match self.theme {
+                Theme::Dark => Color32::from_black_alpha(132),
+                Theme::Light => Color32::from_white_alpha(170),
+            }
         };
         let central_frame = egui::Frame::NONE
             .fill(central_fill)
             .inner_margin(egui::Margin::symmetric(6, 4));
         egui::CentralPanel::no_frame()
             .frame(central_frame)
-            .show(ui, |ui| {
-                if !solid {
-                    self.paint_background(ui);
-                }
-                self.editor_area(ui, &ctx);
-            });
+            .show(ui, |ui| self.editor_area(ui, &ctx));
 
         self.dialogs(&ctx);
         self.settings_window(&ctx);

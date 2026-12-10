@@ -15,6 +15,15 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("空目录", "只建目录"),
 ];
 
+fn short(s: &str, n: usize) -> String {
+    if s.chars().count() <= n {
+        s.to_string()
+    } else {
+        let t: String = s.chars().take(n).collect();
+        format!("{}…", t)
+    }
+}
+
 fn project_root(app: &App) -> PathBuf {
     app.tree
         .root
@@ -25,6 +34,24 @@ fn project_root(app: &App) -> PathBuf {
 impl App {
 
     pub(crate) fn agent_panel_ui(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let name = self
+            .agents
+            .agents
+            .get(match self.right_mode {
+                RightMode::Agent(i) => i,
+                _ => self.agents.active,
+            })
+            .map(|a| a.name.clone())
+            .unwrap_or_else(|| "Agent".into());
+        egui::Window::new(format!("{} · Agent", name))
+            .resizable(true)
+            .default_size([440.0, 600.0])
+            .default_pos([820.0, 90.0])
+            .show(&ctx, |ui| self.agent_panel_body(ui));
+    }
+
+    pub(crate) fn agent_panel_body(&mut self, ui: &mut Ui) {
         let palette = self.palette;
         let fs = self.font_size;
         let idx = match self.right_mode {
@@ -43,16 +70,12 @@ impl App {
             .collect();
 
         ui.horizontal(|ui| {
-            for (i, a) in self.agents.agents.iter().enumerate() {
-                let on = i == idx;
-                if ui
-                    .selectable_label(on, RichText::new(&a.name).size(fs - 1.0))
-                    .clicked()
-                {
-                    self.agents.active = i;
-                    self.right_mode = RightMode::Agent(i);
-                }
-            }
+            ui.label(
+                RichText::new(&self.agents.agents[idx].name)
+                    .strong()
+                    .color(palette.accent),
+            );
+            let _ = fs;
             if ui.small_button("+").on_hover_text("新建 Agent (Ctrl+Shift+A)").clicked() {
                 let n = self.agents.agents.len() + 1;
                 let p = self.settings.active_provider;
@@ -85,6 +108,7 @@ impl App {
         let agent = &mut self.agents.agents[idx];
         ui.horizontal_wrapped(|ui| {
             egui::ComboBox::from_id_salt("agent-provider")
+                .width(120.0)
                 .selected_text(
                     provider_names
                         .get(agent.provider)
@@ -110,7 +134,8 @@ impl App {
                 .map(|p| p.models.clone())
                 .unwrap_or_default();
             egui::ComboBox::from_id_salt("agent-model")
-                .selected_text(agent.model.clone())
+                .width(160.0)
+                .selected_text(short(&agent.model, 16))
                 .show_ui(ui, |ui| {
                     for m in &models {
                         if ui.selectable_label(&agent.model == m, m).clicked() {
@@ -128,6 +153,7 @@ impl App {
                 }
             }
             egui::ComboBox::from_id_salt("agent-perm")
+                .width(150.0)
                 .selected_text(match agent.permission.as_str() {
                     "strict" => t(self.lang, "strict"),
                     "full" => t(self.lang, "full"),
@@ -802,17 +828,20 @@ impl App {
         self.bg_texture = Some(ctx.load_texture("rx-bg", ci, egui::TextureOptions::LINEAR));
     }
 
-    pub(crate) fn paint_background(&self, ui: &Ui) {
-        let rect = ui.available_rect_before_wrap();
+    pub(crate) fn paint_global_background(&self, ui: &Ui) {
+        let rect = ui.max_rect();
         match self.settings.bg_style.as_str() {
             "gradient" => {
                 let a = ui.visuals().extreme_bg_color;
                 let b = self.accent;
                 let mut mesh = egui::Mesh::default();
+                let mix = |x: u8, y: u8, f: f32| -> u8 {
+                    (x as f32 * (1.0 - f) + y as f32 * f) as u8
+                };
                 let top = Color32::from_rgb(
-                    ((a.r() as u16 + b.r() as u16) / 3) as u8,
-                    ((a.g() as u16 + b.g() as u16) / 3) as u8,
-                    ((a.b() as u16 + b.b() as u16) / 3) as u8,
+                    mix(a.r(), b.r(), 0.30),
+                    mix(a.g(), b.g(), 0.30),
+                    mix(a.b(), b.b(), 0.30),
                 );
                 mesh.colored_vertex(rect.left_top(), top);
                 mesh.colored_vertex(rect.right_top(), top);

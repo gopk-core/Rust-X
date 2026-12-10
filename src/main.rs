@@ -1,3 +1,4 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 // RustX (RX) —— 轻量 Rust IDE
 
 mod agent;
