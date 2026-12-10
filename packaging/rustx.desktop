@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=RustX
+Name[zh_CN]=RustX 代码 IDE
+GenericName=Rust IDE
+Comment=A Rust IDE. Lightweight, native, with live preview and Agent sidebar.
+Comment[zh_CN]=一个 Rust 的 IDE。轻量、原生、带渲染预览与 Agent 侧栏。
+Exec=rustx %F
+Icon=rustx
+Terminal=false
+Categories=Development;IDE;TextEditor;
+Keywords=rust;ide;code;editor;agent;preview;android;
+StartupNotify=true
+StartupWMClass=rustx
+MimeType=text/plain;text/x-rust;application/x-rust;text/html;text/markdown;image/png;image/jpeg;image/svg+xml;application/json;

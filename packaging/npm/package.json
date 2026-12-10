@@ -1,0 +1,14 @@
+{
+  "name": "rustx",
+  "version": "0.1.0",
+  "description": "A Rust IDE. Lightweight native, with live preview and Agent sidebar.",
+  "bin": { "rustx": "bin/rustx.js" },
+  "scripts": { "postinstall": "node scripts/postinstall.js" },
+  "files": ["bin", "scripts", "vendor", "README.md"],
+  "os": ["linux", "darwin", "win32"],
+  "cpu": ["x64", "arm64"],
+  "engines": { "node": ">=18" },
+  "keywords": ["rust", "ide", "editor", "agent", "preview", "android"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/yg/Rust-X.git" }
+}

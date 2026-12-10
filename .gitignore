@@ -1,0 +1,15 @@
+/target
+*.deb
+*.pkg.tar.zst
+packaging/rustx
+packaging/feathercode
+*.tgz
+*.tar.gz
+*.zip
+*.dmg
+packaging/arch/stage/
+packaging/generic/rustx-*
+packaging/npm/vendor/*/rustx
+packaging/npm/vendor/*/rustx.exe
+packaging/macos/build/
+.git.sha1/

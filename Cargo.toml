@@ -1,0 +1,27 @@
+[package]
+name = "rustx"
+version = "0.1.0"
+edition = "2021"
+description = "RustX (RX) - a featherweight Rust IDE: project tree, syntax highlighting, live preview, Android & cross-platform build environments"
+license = "MIT"
+authors = ["YG"]
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = [
+    "glow",
+    "default_fonts",
+    "x11",
+] }
+flate2 = "1.1.11"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
+resvg = { version = "0.51.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tar = "0.4.46"
+toml = "1.2.3"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 4
+strip = true
